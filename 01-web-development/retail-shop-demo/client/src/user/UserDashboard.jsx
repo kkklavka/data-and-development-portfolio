@@ -1,110 +1,109 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Divider,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import DeleteIcon from '@mui/icons-material/Delete'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Box, Button, CircularProgress, Drawer, IconButton, TextField } from '@mui/material'
+import AddRounded from '@mui/icons-material/AddRounded'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded'
+import RemoveRounded from '@mui/icons-material/RemoveRounded'
+import SearchRounded from '@mui/icons-material/SearchRounded'
+import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 
 import API from '../API'
 import { useUser } from '../context/UserContext'
+import ProductCard from './ProductCard'
 import SupportChat from './SupportChat'
+import { categories, groupProducts, priceLabel, searchProducts } from './catalog'
+import './storefront.css'
 
 export default function UserDashboard () {
   const [products, setProducts] = useState([])
   const [loadingProducts, setLoadingProducts] = useState(true)
+  const [catalogError, setCatalogError] = useState(false)
   const [cart, setCart] = useState([])
+  const [category, setCategory] = useState('')
+  const [query, setQuery] = useState('')
+  const [cartOpen, setCartOpen] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
   const [profileName, setProfileName] = useState('')
   const [phone, setPhone] = useState('')
   const [bonusCard, setBonusCard] = useState(null)
   const [creatingCard, setCreatingCard] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [submittingOrder, setSubmittingOrder] = useState(false)
-  const [cardNumber, setCardNumber] = useState('')
-  const [cardExpiry, setCardExpiry] = useState('')
-  const [cardCvv, setCardCvv] = useState('')
+  const pending = useRef(false)
 
   const navigate = useNavigate()
   const { logout } = useUser()
 
   const loadCart = async () => {
-    try {
-      const data = await API.getCart()
-      setCart(data?.cart || [])
-    } catch (error) {
-      console.error('Cart loading error:', error)
-      toast.error('Не удалось загрузить корзину')
-    }
+    const data = await API.getCart()
+    setCart(data?.cart || [])
   }
 
   useEffect(() => {
+    let active = true
     API.getProfile()
-      .then((profile) => setProfileName(profile.name || ''))
-      .catch(() => setProfileName(''))
-
+      .then(profile => { if (active) setProfileName(profile.name || '') })
+      .catch(() => {})
     API.getBonusCard()
-      .then((data) => {
+      .then(data => {
+        if (!active) return
         const card = data?.bonus_card || null
         setBonusCard(card)
-        if (card?.phone) setPhone(card.phone)
+        if (card?.phone) setPhone(current => current || card.phone)
       })
-      .catch(() => setBonusCard(null))
-
+      .catch(() => {})
     API.getAllProducts()
-      .then((data) => setProducts(Array.isArray(data) ? data : []))
-      .catch(() => toast.error('Не удалось загрузить товары'))
-      .finally(() => setLoadingProducts(false))
-
-    loadCart()
+      .then(data => { if (active) setProducts(Array.isArray(data) ? data : []) })
+      .catch(() => { if (active) setCatalogError(true) })
+      .finally(() => { if (active) setLoadingProducts(false) })
+    API.getCart().then(data => { if (active && !pending.current) setCart(data?.cart || []) })
+      .catch(() => { if (active) toast.error('Не удалось загрузить корзину') })
+    return () => { active = false }
   }, [])
 
-  const total = useMemo(() => cart.reduce(
-    (sum, item) => sum + (item.Product?.price || 0) * item.quantity,
-    0
-  ), [cart])
+  const groups = useMemo(() => groupProducts(products), [products])
+  const visible = useMemo(() => searchProducts(groups, category, query), [groups, category, query])
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0)
+  const total = cart.reduce((sum, item) => sum + (item.Product?.price || 0) * item.quantity, 0)
 
-  const addToCart = async (productId) => {
+  const changeCart = async (action, message, success) => {
+    if (pending.current) return
+    pending.current = true
+    setBusy(true)
     try {
-      await API.addToCart({ product_id: productId, quantity: 1 })
+      await action()
       await loadCart()
+      if (success) setAnnouncement(success)
     } catch (error) {
-      console.error('Add-to-cart error:', error)
-      toast.error('Не удалось добавить товар')
+      toast.error(error.response?.data?.error || message)
+    } finally {
+      pending.current = false
+      setBusy(false)
     }
   }
 
-  const setQuantity = async (item, quantity) => {
-    try {
-      if (quantity <= 0) await API.removeFromCart(item.product_id)
-      else await API.updateCartQuantity({ product_id: item.product_id, quantity })
-      await loadCart()
-    } catch (error) {
-      console.error('Cart update error:', error)
-      toast.error('Не удалось обновить корзину')
-    }
-  }
+  const addToCart = productId => changeCart(
+    () => API.addToCart({ product_id: productId, quantity: 1 }),
+    'Не удалось добавить товар', 'Товар добавлен в корзину'
+  )
+
+  const setQuantity = (item, quantity) => changeCart(
+    () => quantity <= 0
+      ? API.removeFromCart(item.product_id)
+      : API.updateCartQuantity({ product_id: item.product_id, quantity }),
+    'Не удалось обновить корзину', 'Корзина обновлена'
+  )
 
   const createBonusCard = async () => {
     if (!phone.trim()) {
       toast.error('Введите номер телефона')
       return
     }
-
     setCreatingCard(true)
     try {
-      const data = await API.createBonusCard({ phone })
+      const data = await API.createBonusCard({ phone: phone.trim() })
       setBonusCard(data.bonus_card)
       toast.success('Бонусная карта создана')
     } catch (error) {
@@ -114,34 +113,28 @@ export default function UserDashboard () {
     }
   }
 
-  const submitOrder = async () => {
-    if (!cart.length) {
-      toast.warning('Корзина пуста')
-      return
-    }
+  const submitOrder = async event => {
+    event.preventDefault()
+    if (pending.current || !cart.length) return
     if (!phone.trim()) {
       toast.error('Введите номер телефона')
       return
     }
-    if (!cardNumber.trim() || !cardExpiry.trim() || !cardCvv.trim()) {
-      toast.error('Заполните данные для демонстрационной оплаты')
-      return
-    }
-
+    pending.current = true
+    setBusy(true)
     setSubmittingOrder(true)
     try {
-      await API.createOrder({ phone })
-      await loadCart()
-      setCardNumber('')
-      setCardExpiry('')
-      setCardCvv('')
-      toast.success('Заказ оформлен')
+      await API.createOrder({ phone: phone.trim() })
+      setCart([])
+      setCartOpen(false)
+      toast.success('Демо-заказ оформлен')
       navigate('/orders')
     } catch (error) {
-      console.error('Order submission error:', error)
       toast.error(error.response?.data?.error || 'Не удалось оформить заказ')
     } finally {
+      pending.current = false
       setSubmittingOrder(false)
+      setBusy(false)
     }
   }
 
@@ -151,146 +144,125 @@ export default function UserDashboard () {
   }
 
   return (
-    <Box p={3} maxWidth={1100} mx="auto">
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2} mb={3}>
-        <Box>
-          <Typography variant="h4">Магазин</Typography>
-          <Typography color="text.secondary">{profileName ? `Здравствуйте, ${profileName}` : 'Личный кабинет'}</Typography>
-        </Box>
-        <Stack direction="row" spacing={1} flexWrap="wrap">
-          <Button variant="outlined" onClick={() => navigate('/orders')}>Мои заказы</Button>
-          <Button variant="outlined" onClick={() => navigate('/history')}>Мои чеки</Button>
-          <Button color="error" variant="outlined" onClick={handleLogout}>Выйти</Button>
-        </Stack>
-      </Stack>
+    <div className="polka">
+      <div className="polka-shell">
+        <header className="polka-header">
+          <div className="polka-brand">ПОЛКА</div>
+          <label className="polka-search">
+            <SearchRounded aria-hidden="true" />
+            <input type="search" aria-label="Поиск товаров" placeholder="Поиск товаров"
+              value={query} onChange={event => setQuery(event.target.value)} />
+          </label>
+          <button className="polka-cart-button" type="button" onClick={() => setCartOpen(true)}>
+            <ShoppingBagOutlined aria-hidden="true" /><span>Корзина</span>
+            {!!count && <span className="polka-count">{count}</span>}
+          </button>
+        </header>
 
-      <Card sx={{ mb: 4 }}>
-        <CardContent>
-          <Typography variant="h6">Бонусная программа</Typography>
-          {bonusCard ? (
-            <Stack spacing={0.75} mt={1}>
-              <Typography>Баланс: <b>{bonusCard.balance}</b> баллов</Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
-                <Typography variant="body2" color="text.secondary">
-                  Номер карты: <Box component="span" sx={{ fontFamily: 'monospace', color: 'text.primary' }}>{bonusCard.card_number}</Box>
-                </Typography>
-                <Button
-                  size="small"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(bonusCard.card_number)
-                      toast.success('Номер карты скопирован')
-                    } catch {
-                      toast.error('Не удалось скопировать номер карты')
-                    }
-                  }}
-                >
-                  Копировать
-                </Button>
-              </Stack>
-            </Stack>
-          ) : (
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mt={2}>
-              <TextField label="Телефон" value={phone} onChange={(e) => setPhone(e.target.value)} size="small" />
-              <Button variant="outlined" onClick={createBonusCard} disabled={creatingCard}>
-                {creatingCard ? <CircularProgress size={20} /> : 'Создать карту'}
-              </Button>
-            </Stack>
-          )}
-        </CardContent>
-      </Card>
+        <div className="polka-account">
+          <span>{profileName ? `Здравствуйте, ${profileName}` : 'Личный кабинет'}</span>
+          <div>
+            <button type="button" onClick={() => navigate('/orders')}>Мои заказы</button>
+            <button type="button" onClick={() => navigate('/history')}>Мои чеки</button>
+            <button type="button" onClick={handleLogout}>Выйти</button>
+          </div>
+        </div>
 
-      <Typography variant="h5" mb={2}>Каталог товаров</Typography>
-      {loadingProducts ? (
-        <Box display="flex" justifyContent="center" my={4}><CircularProgress /></Box>
-      ) : (
-        <Stack direction="row" gap={2} flexWrap="wrap" mb={4}>
-          {products.map((product) => (
-            <Card key={product.product_id} sx={{ width: 190 }}>
-              <CardContent>
-                <Typography variant="subtitle1">{product.name}</Typography>
-                <Typography variant="h6" mt={1}>{product.price} ₸</Typography>
-                <Button fullWidth variant="contained" sx={{ mt: 2 }} onClick={() => addToCart(product.product_id)}>
-                  Добавить
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </Stack>
-      )}
+        <section className="polka-hero" aria-label="Демо-витрина">
+          <div><span>Демо-маркет</span><h1>Хорошее на<br />каждый день</h1></div>
+        </section>
 
-      <Divider sx={{ mb: 3 }} />
-      <Typography variant="h5" mb={2}>Корзина</Typography>
-      {!cart.length ? (
-        <Typography color="text.secondary" mb={4}>Товары не добавлены</Typography>
-      ) : (
-        <Paper variant="outlined" sx={{ p: 2, mb: 4 }}>
-          <List>
-            {cart.map((item) => (
-              <ListItem
-                key={item.cart_item_id}
-                secondaryAction={(
-                  <IconButton edge="end" aria-label="Удалить" onClick={() => setQuantity(item, 0)}>
-                    <DeleteIcon />
-                  </IconButton>
-                )}
-              >
-                <ListItemText
-                  primary={item.Product?.name || 'Товар'}
-                  secondary={(
-                    <Stack direction="row" spacing={1} alignItems="center" mt={1}>
-                      <Typography variant="body2">{item.Product?.price || 0} ₸</Typography>
-                      <Button size="small" onClick={() => setQuantity(item, item.quantity - 1)}>−</Button>
-                      <Typography variant="body2">{item.quantity}</Typography>
-                      <Button size="small" onClick={() => setQuantity(item, item.quantity + 1)}>+</Button>
-                    </Stack>
-                  )}
-                />
-              </ListItem>
+        <main className="polka-main">
+          <nav className="polka-categories" aria-label="Категории товаров">
+            {[{ id: '', label: 'Все' }, ...categories].map(item => (
+              <button type="button" key={item.id} aria-pressed={category === item.id}
+                onClick={() => setCategory(item.id)}>{item.label}</button>
             ))}
-          </List>
-          <Typography variant="h6" textAlign="right">Итого: {total} ₸</Typography>
-        </Paper>
-      )}
+          </nav>
+          <div className="polka-catalog-heading">
+            <h2>Каталог</h2>
+            {!loadingProducts && !catalogError && <span>{visible.length} поз.</span>}
+          </div>
+          {loadingProducts ? (
+            <Box py={6} textAlign="center"><CircularProgress aria-label="Загрузка товаров" /></Box>
+          ) : catalogError ? (
+            <p className="polka-empty" role="alert">Не удалось загрузить товары. Попробуйте обновить страницу.</p>
+          ) : visible.length ? (
+            <div className="polka-grid">
+              {visible.map(product => <ProductCard key={product.id} product={product} addToCart={addToCart} busy={busy} />)}
+            </div>
+          ) : (
+            <div className="polka-empty">
+              <p>Товары не найдены</p>
+              <button type="button" onClick={() => { setQuery(''); setCategory('') }}>Показать весь каталог</button>
+            </div>
+          )}
+        </main>
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6">Оформление заказа</Typography>
-          <Typography variant="body2" color="text.secondary" mt={1} mb={2}>
-            Демонстрационная оплата: данные карты проверяются только в интерфейсе и не отправляются на сервер.
-          </Typography>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-            <TextField label="Телефон" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            <TextField
-              label="Номер карты"
-              value={cardNumber}
-              onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '))}
-              inputProps={{ maxLength: 19 }}
-            />
-            <TextField
-              label="MM/YY"
-              value={cardExpiry}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '').slice(0, 4)
-                setCardExpiry(digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits)
-              }}
-              sx={{ maxWidth: 120 }}
-            />
-            <TextField
-              label="CVV"
-              type="password"
-              value={cardCvv}
-              onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 3))}
-              sx={{ maxWidth: 100 }}
-            />
-          </Stack>
-          <Button variant="contained" sx={{ mt: 2 }} onClick={submitOrder} disabled={submittingOrder || !cart.length}>
-            {submittingOrder ? <CircularProgress size={22} /> : 'Оформить заказ'}
-          </Button>
-        </CardContent>
-      </Card>
+        <details className="polka-loyalty">
+          <summary>Бонусная программа</summary>
+          {bonusCard ? (
+            <div className="polka-bonus-row">
+              <strong>{bonusCard.balance} баллов</strong>
+              <code>{bonusCard.card_number}</code>
+              <Button onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(bonusCard.card_number)
+                  toast.success('Номер карты скопирован')
+                } catch { toast.error('Не удалось скопировать номер карты') }
+              }}>Копировать номер</Button>
+            </div>
+          ) : (
+            <div className="polka-bonus-row">
+              <TextField size="small" label="Телефон для бонусной карты" value={phone}
+                onChange={event => setPhone(event.target.value)} inputProps={{ maxLength: 30 }} />
+              <Button variant="outlined" disabled={creatingCard} onClick={createBonusCard}>Создать карту</Button>
+            </div>
+          )}
+        </details>
+      </div>
 
+      <p className="polka-sr" role="status">{announcement} {count ? `В корзине: ${count}.` : ''}</p>
+      <Drawer anchor="right" open={cartOpen} onClose={() => setCartOpen(false)}
+        PaperProps={{ className: 'polka-drawer', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'polka-cart-title' }}>
+        <div className="polka-drawer-header">
+          <div><span>МОИ ПОКУПКИ</span><h2 id="polka-cart-title">Корзина</h2></div>
+          <IconButton aria-label="Закрыть корзину" onClick={() => setCartOpen(false)}><CloseRounded /></IconButton>
+        </div>
+        {cart.length ? (
+          <>
+            <ul className="polka-cart-list">
+              {cart.map(item => {
+                const name = item.Product?.name || 'Товар'
+                return (
+                  <li key={item.cart_item_id}>
+                    <div><strong>{name}</strong><span>{priceLabel(item.Product?.price || 0)}</span></div>
+                    <div className="polka-quantity">
+                      <IconButton size="small" aria-label={`Уменьшить количество: ${name}`} disabled={busy}
+                        onClick={() => setQuantity(item, item.quantity - 1)}><RemoveRounded fontSize="small" /></IconButton>
+                      <span aria-label="Количество">{item.quantity}</span>
+                      <IconButton size="small" aria-label={`Увеличить количество: ${name}`} disabled={busy}
+                        onClick={() => setQuantity(item, item.quantity + 1)}><AddRounded fontSize="small" /></IconButton>
+                      <IconButton size="small" aria-label={`Удалить ${name}`} disabled={busy}
+                        onClick={() => setQuantity(item, 0)}><DeleteOutlineRounded fontSize="small" /></IconButton>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+            <form className="polka-checkout" onSubmit={submitOrder}>
+              <div className="polka-total"><span>Итого</span><strong>{priceLabel(total)}</strong></div>
+              <TextField label="Телефон для заказа (тестовый)" autoComplete="off" type="tel" required value={phone}
+                fullWidth size="small" onChange={event => setPhone(event.target.value)} inputProps={{ maxLength: 30 }} />
+              <p>Учебный заказ: используйте тестовый номер. Оплата не взимается.</p>
+              <button className="polka-order" type="submit" disabled={busy}>
+                {submittingOrder ? 'Оформляю…' : 'Оформить демо-заказ'}
+              </button>
+            </form>
+          </>
+        ) : <p className="polka-empty">Корзина пока пуста</p>}
+      </Drawer>
       <SupportChat />
-    </Box>
+    </div>
   )
 }

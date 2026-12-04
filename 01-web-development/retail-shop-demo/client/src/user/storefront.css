@@ -1,0 +1,58 @@
+.polka,.polka-drawer{--paper:#faf5ef;--surface:#fffaf5;--ink:#3d1527;--muted:#774959;--line:#e6d2cb;--berry:#a51c47;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.polka{min-height:100vh}.polka-shell{max-width:1440px;margin:auto;padding:22px clamp(14px,3vw,42px) 82px}
+.polka button,.polka input,.polka-drawer button{font:inherit}
+.polka button:focus-visible,.polka input:focus-visible,.polka summary:focus-visible,.polka-drawer button:focus-visible{outline:3px solid #75243f;outline-offset:3px}
+.polka-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(12px,3vw,44px)}
+.polka-brand{font-size:clamp(26px,3.1vw,46px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.polka-search{display:flex;align-items:center;gap:10px;background:#f1dfdc;border-radius:16px;padding:0 14px;color:var(--muted);min-width:0}
+.polka-search input{width:100%;min-width:0;border:0;color:var(--ink);background:transparent;padding:12px 0}
+.polka-search input::placeholder{color:#784c5c}
+.polka-cart-button,.polka-order{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--berry);border:0;color:#fff;border-radius:14px;padding:11px 15px;white-space:nowrap;cursor:pointer}
+.polka-cart-button:hover,.polka-add:hover,.polka-order:hover{background:#821335}
+.polka-count{display:grid;place-items:center;min-width:23px;height:23px;padding:0 4px;background:#f7d8e2;color:#611331;border-radius:20px;font-weight:750;font-size:13px}
+.polka-account{margin:13px 0;display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.polka-account div{display:flex;gap:6px 16px;flex-wrap:wrap}
+.polka-account button,.polka-empty button{color:var(--berry);border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.polka-hero{border-radius:26px;padding:clamp(28px,3vw,39px) clamp(29px,4.5vw,60px);min-height:220px;display:flex;align-items:center;background:#f2d5d0;background-image:linear-gradient(90deg,#f2d5d0 0%,#f2d5d0 35%,#f2d5d0ed 42%,#f2d5d06b 52%,#f2d5d000 67%),url('./polka-hero.webp');background-size:100% 100%,auto 100%;background-position:center,right center;background-repeat:no-repeat;overflow:hidden}
+.polka-hero span{font-size:13px;color:var(--muted);font-weight:760;text-transform:uppercase;letter-spacing:.1em}
+.polka-hero h1{margin:7px 0 0;font-size:clamp(37px,5vw,70px);line-height:1.01;letter-spacing:-.065em;position:relative}
+.polka-categories{display:flex;gap:8px;flex-wrap:wrap;margin:19px 0}
+.polka-categories button,.polka-options button{color:var(--ink);background:transparent;border:1px solid #d6b6b7;border-radius:999px;cursor:pointer}
+.polka-categories button{font-size:15px;padding:8px 16px}
+.polka-categories [aria-pressed=true],.polka-options [aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+.polka-catalog-heading{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.polka-catalog-heading h2,.polka-drawer-header h2{margin:0;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em}
+.polka-catalog-heading span,.polka-unit,.polka-checkout p{color:var(--muted);font-size:14px}
+.polka-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.polka-product{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--surface);border-radius:19px;overflow:hidden;min-width:0}
+.polka-art{aspect-ratio:1.78;position:relative;display:grid;place-items:center;overflow:hidden;background:#f1ded4;color:#8e495d}
+.polka-art img{width:100%;height:100%;object-fit:cover}
+.polka-badge{position:absolute;top:10px;left:10px;background:var(--berry);color:#fff;padding:4px 12px;border-radius:20px;font-weight:650;font-size:13px}
+.polka-product-content{padding:11px 13px 13px;flex:1;display:flex;flex-direction:column;gap:6px}
+.polka-product-content h3{font-size:clamp(16px,1.5vw,21px);line-height:1.18;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.polka-options{display:flex;gap:5px;flex-wrap:wrap}
+.polka-options button{padding:4px 9px;font-size:13px;min-height:28px}
+.polka-unit{margin:0;min-height:28px;display:flex;align-items:center}
+.polka-price{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.polka-price strong{font-size:clamp(17px,1.8vw,23px);letter-spacing:-.035em}
+.polka-add{display:grid;place-items:center;background:var(--berry);border:0;border-radius:50%;width:40px;height:40px;color:#fff;cursor:pointer;flex-shrink:0}
+.polka-add:disabled,.polka-order:disabled{opacity:.65;cursor:wait}
+.polka-empty{display:block;padding:32px 20px;text-align:center;color:var(--muted)}
+.polka-loyalty{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--surface)}
+.polka-loyalty summary{cursor:pointer;font-weight:650}
+.polka-bonus-row{margin-top:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.polka-bonus-row code{overflow-wrap:anywhere;max-width:100%}
+.polka-drawer.MuiDrawer-paper{width:min(100%,480px);background:var(--paper);color:var(--ink);padding:22px;box-sizing:border-box}
+.polka-drawer-header,.polka-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.polka-drawer-header div>span{color:var(--muted);font-size:13px;letter-spacing:.09em}
+.polka-cart-list{padding:0;margin:14px 0 20px;list-style:none}
+.polka-cart-list li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.polka-cart-list li>div:first-child{display:grid;gap:3px}
+.polka-cart-list li>div:first-child span{font-size:14px;color:var(--muted)}
+.polka-quantity{display:flex;align-items:center;gap:4px}
+.polka-checkout{display:grid;gap:13px;margin-top:auto;padding-top:10px}
+.polka-total strong{font-size:24px}
+.polka-checkout p{margin:0}
+.polka-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:980px){.polka-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:660px){.polka-shell{padding-top:13px}.polka-header{grid-template-columns:1fr auto}.polka-search{grid-row:2;grid-column:1/-1}.polka-account{margin:10px 0 13px}.polka-hero{min-height:156px;border-radius:18px;background-image:linear-gradient(90deg,#f2d5d0 8%,#f2d5d0ed 39%,#f2d5d04a 100%),url('./polka-hero.webp');background-position:center,55% center;background-size:100% 100%,auto 100%}.polka-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.polka-product{border-radius:14px}.polka-product-content{padding:9px}.polka-categories button{font-size:13px;padding:6px 10px}.polka-add{width:36px;height:36px}}

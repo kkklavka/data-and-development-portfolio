@@ -1,0 +1,41 @@
+{
+  "categories": [
+    {"id":"drinks","label":"Напитки"},
+    {"id":"dairy","label":"Молочное"},
+    {"id":"snacks","label":"Снеки"},
+    {"id":"pantry","label":"Бакалея"},
+    {"id":"produce","label":"Овощи и фрукты"}
+  ],
+  "products": [
+    {"id":"iced-coffee","category":"drinks","title":"Холодный кофе","art":0,"options":[["250 мл",1190],["330 мл",1490]]},
+    {"id":"yogurt","category":"dairy","title":"Йогурт","art":6,"options":[["Клубника",790],["Ваниль",850],["Черника",890]]},
+    {"id":"granola","category":"snacks","title":"Гранола","art":12,"options":[["300 г",1890],["500 г",2790]]},
+    {"id":"raspberries","category":"produce","title":"Малина","art":24,"badge":"Новинка","options":[["250 г",2490]]},
+    {"id":"orange","category":"drinks","title":"Апельсиновый сок","art":1,"options":[["330 мл",1290],["750 мл",2190]]},
+    {"id":"popcorn","category":"snacks","title":"Попкорн","art":13,"options":[["Солёный",890],["Карамельный",990]]},
+    {"id":"pasta","category":"pantry","title":"Паста пенне","art":18,"options":[["500 г",1190]]},
+    {"id":"tomatoes","category":"produce","title":"Помидоры черри","art":25,"options":[["250 г",1490],["500 г",2490]]},
+    {"id":"cranberry","category":"drinks","title":"Клюквенный морс","art":2,"options":[["330 мл",990]]},
+    {"id":"sparkling","category":"drinks","title":"Газированная вода с лаймом","art":3,"options":[["500 мл",650]]},
+    {"id":"tea","category":"drinks","title":"Холодный чай с лимоном","art":4,"options":[["500 мл",850]]},
+    {"id":"apple-juice","category":"drinks","title":"Яблочный сок","art":5,"options":[["330 мл",890]]},
+    {"id":"milk","category":"dairy","title":"Молоко","art":7,"options":[["2,5% · 1 л",790],["3,2% · 1 л",890]]},
+    {"id":"cottage","category":"dairy","title":"Творог","art":8,"options":[["200 г",940]]},
+    {"id":"kefir","category":"dairy","title":"Кефир","art":9,"options":[["500 мл",710]]},
+    {"id":"butter","category":"dairy","title":"Сливочное масло","art":10,"options":[["180 г",1490]]},
+    {"id":"cheese","category":"dairy","title":"Полутвёрдый сыр","art":11,"options":[["200 г",1690]]},
+    {"id":"almonds","category":"snacks","title":"Миндаль","art":14,"options":[["150 г",1890]]},
+    {"id":"cookies","category":"snacks","title":"Овсяное печенье","art":15,"options":[["200 г",990]]},
+    {"id":"chocolate","category":"snacks","title":"Тёмный шоколад","art":16,"options":[["70%",1050],["85%",1290]]},
+    {"id":"crackers","category":"snacks","title":"Солёные крекеры","art":17,"options":[["180 г",790]]},
+    {"id":"rice","category":"pantry","title":"Длиннозёрный рис","art":19,"options":[["500 г",790],["1 кг",1390]]},
+    {"id":"buckwheat","category":"pantry","title":"Гречка","art":20,"options":[["800 г",920]]},
+    {"id":"chickpeas","category":"pantry","title":"Нут в банке","art":21,"options":[["400 г",890]]},
+    {"id":"oil","category":"pantry","title":"Оливковое масло","art":22,"options":[["250 мл",2490],["500 мл",4290]]},
+    {"id":"oats","category":"pantry","title":"Овсяные хлопья","art":23,"options":[["400 г",650]]},
+    {"id":"apples","category":"produce","title":"Зелёные яблоки","art":26,"options":[["1 кг",1190]]},
+    {"id":"bananas","category":"produce","title":"Бананы","art":27,"options":[["1 кг",1290]]},
+    {"id":"avocado","category":"produce","title":"Авокадо","art":28,"options":[["1 шт.",1290]]},
+    {"id":"cucumbers","category":"produce","title":"Огурцы","art":29,"options":[["500 г",990]]}
+  ]
+}

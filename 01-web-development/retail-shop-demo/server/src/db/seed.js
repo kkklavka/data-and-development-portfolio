@@ -1,13 +1,13 @@
+import { readFileSync } from 'node:fs'
 import sequelize from './index.js'
 import { Products, Users } from './models.js'
 
-const demoProducts = [
-  { name: 'Кофе зерновой', price: 5490 },
-  { name: 'Чай чёрный', price: 1790 },
-  { name: 'Шоколад', price: 990 },
-  { name: 'Печенье', price: 1290 },
-  { name: 'Вода 0,5 л', price: 450 },
-]
+const catalogUrl = new URL('../../../client/src/catalog.json', import.meta.url)
+const { products } = JSON.parse(readFileSync(catalogUrl, 'utf8'))
+const demoProducts = products.flatMap(product => product.options.map(([option, price]) => ({
+  name: `${product.title} · ${option}`,
+  price,
+})))
 
 const seed = async () => {
   try {
