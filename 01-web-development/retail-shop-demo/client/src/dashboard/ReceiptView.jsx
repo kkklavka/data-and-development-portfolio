@@ -1,119 +1,66 @@
-import { useParams } from 'react-router-dom'
-import { useEffect, useState, useRef } from 'react'
-import API from '../API'
-import { CircularProgress, Paper, Typography, Divider, Box, Button } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import QRCode from 'react-qr-code'
+import API from '../API'
+import { useUser } from '../context/UserContext'
+import { priceLabel } from '../user/catalog'
+import './staff.css'
 
-function ReceiptView () {
+export default function ReceiptView () {
   const { id } = useParams()
-  const [receipt, setReceipt] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const printRef = useRef()
+  const { user } = useUser()
+  const [state, setState] = useState({ id: null, loading: true })
+  const staff = user?.access_level >= 2
 
   useEffect(() => {
+    let active = true
     API.getReceiptById(id)
-      .then((res) => {
-        setReceipt(res)
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+      .then(receipt => { if (active) setState({ id, receipt, loading: false }) })
+      .catch(() => { if (active) setState({ id, loading: false }) })
+    return () => { active = false }
   }, [id])
 
-  const handlePrint = () => {
-    const printContents = printRef.current.innerHTML
-    const originalContents = document.body.innerHTML
-    document.body.innerHTML = printContents
-    window.print()
-    document.body.innerHTML = originalContents
-    window.location.reload()
-  }
+  const receipt = state.receipt
+  const pending = state.id !== id || state.loading
+  const history = staff ? '/admin?tab=receipts' : '/history'
+  if (pending || !receipt) return (
+    <main className="polka-receipt-page">
+      <div className="receipt-wrap">
+        {pending ? <p role="status">Загружаю чек…</p> : <p role="alert">Не удалось открыть чек.</p>}
+        <Link className="staff-quiet" to={history}>К истории чеков</Link>
+      </div>
+    </main>
+  )
 
-  if (loading) {
-    return (
-      <Box textAlign="center" mt={10}>
-        <CircularProgress />
-        <Typography mt={2}>Загрузка чека...</Typography>
-      </Box>
-    )
-  }
-
-  if (!receipt) {
-    return (
-      <Typography textAlign="center" mt={10}>
-        Чек не найден
-      </Typography>
-    )
-  }
-
-  const purchaseDate = new Date(receipt.createdAt).toLocaleString()
-
+  const date = new Date(receipt.createdAt).toLocaleString('ru-RU')
+  const items = receipt.ReceiptItems || []
   const qrData = JSON.stringify({
     id: receipt.receipt_id,
     total: receipt.total,
-    date: purchaseDate,
-    items: receipt.ReceiptItems?.map(item => ({
-      name: item.Product?.name,
-      quantity: item.quantity,
-      price: item.price
-    }))
+    date,
+    items: items.map(item => ({ name: item.Product?.name, quantity: item.quantity, price: item.price }))
   })
 
   return (
-    <>
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 500, mx: 'auto', mt: 6 }} ref={printRef}>
-        <Typography variant="h5" align="center" gutterBottom>
-          Онлайн-чек
-        </Typography>
-        <Typography variant="subtitle2" align="center" gutterBottom>
-          Чек №{receipt.receipt_id}
-        </Typography>
-        <Typography variant="body2" align="center" color="text.secondary">
-          Дата покупки: {purchaseDate}
-        </Typography>
-
-        <Divider sx={{ my: 2 }} />
-
-        {receipt.ReceiptItems?.map((item, index) => (
-          <Box key={index} display="flex" justifyContent="space-between" mb={1}>
-            <Typography>{item.Product?.name || '—'}</Typography>
-            <Typography>
-              {item.quantity} × {item.price} ₸ = {item.quantity * item.price} ₸
-            </Typography>
-          </Box>
-        ))}
-
-        <Divider sx={{ my: 2 }} />
-
-        <Box display="flex" justifyContent="space-between" fontWeight="bold">
-          <Typography>Итого:</Typography>
-          <Typography>{receipt.total} ₸</Typography>
-        </Box>
-
-        {receipt.bonus_used != null && (
-          <Typography variant="body2" color="text.secondary" mt={2}>
-            Использовано бонусов: {receipt.bonus_used} баллов
-          </Typography>
-        )}
-
-        {receipt.bonus_added != null && (
-          <Typography variant="body2" color="text.secondary">
-            Начислено бонусов: {receipt.bonus_added} баллов
-          </Typography>
-        )}
-
-        <Box mt={4} textAlign="center">
-          <Typography variant="body2" mb={1}>QR-код чека:</Typography>
-          <QRCode value={qrData} size={140} />
-        </Box>
-      </Paper>
-
-      <Box textAlign="center" mt={2}>
-        <Button variant="contained" color="primary" onClick={handlePrint}>
-          Печать чека
-        </Button>
-      </Box>
-    </>
+    <main className="polka-receipt-page">
+      <div className="receipt-wrap">
+        <div className="receipt-actions">
+          <Link className="staff-quiet" to={staff ? '/admin?tab=cash' : '/user'}>{staff ? 'Вернуться в кассу' : 'Вернуться в магазин'}</Link>
+          <Link className="staff-quiet" to={history}>История чеков</Link>
+        </div>
+        <article className="staff-card receipt-ticket" aria-labelledby="receipt-title">
+          <header><p>ПОЛКА · ДЕМО</p><h1 id="receipt-title">Чек №{receipt.receipt_id}</h1><span>{date}</span></header>
+          <ul className="receipt-items">
+            {items.map((item, index) => <li key={item.item_id || index}><div><strong>{item.Product?.name || 'Товар'}</strong>
+              <small>{item.quantity} × {priceLabel(item.price)}</small></div><b>{priceLabel(item.quantity * item.price)}</b></li>)}
+          </ul>
+          <div className="receipt-total"><span>Итого</span><strong>{priceLabel(receipt.total)}</strong></div>
+          {!!(receipt.bonus_used || receipt.bonus_added) && <p className="staff-muted">Списано баллов: {receipt.bonus_used}. Начислено: {receipt.bonus_added}.</p>}
+          <figure><QRCode value={qrData} size={132} title="QR-код чека" /><figcaption>QR-код чека</figcaption></figure>
+          <footer>Демонстрационный чек. Оплата не взималась.</footer>
+        </article>
+        <button className="staff-button receipt-print" type="button" onClick={() => window.print()}>Печать чека</button>
+      </div>
+    </main>
   )
 }
-
-export default ReceiptView

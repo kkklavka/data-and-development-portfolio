@@ -1,0 +1,23 @@
+.cash-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:start}
+.cash-row,.cash-total{display:flex;justify-content:space-between;align-items:start;gap:9px}
+.cash-row{flex-wrap:wrap}.cash-row p{margin:4px 0 9px}
+.cash-symbol{color:var(--staff-berry)}
+.cash-code{display:flex;gap:8px;align-items:end;margin:10px 0}.cash-code label,.cash-search{display:grid;gap:5px;flex:1;min-width:0}.cash-code label span,.cash-search span{font-size:14px;color:var(--staff-muted)}
+.cash-search{margin-top:13px}.cash-found{margin:14px 0 2px}
+.cash-results,.cash-lines{list-style:none;margin:0;padding:0}
+.cash-results li,.cash-lines li{display:grid;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--staff-line)}
+.cash-results li{grid-template-columns:minmax(0,1fr) auto auto}.cash-lines li{grid-template-columns:minmax(0,1fr) auto}
+.cash-results li:last-child,.cash-lines li:last-child{border-bottom:0}
+.cash-results li span{white-space:nowrap}.cash-results li div,.cash-lines li div:first-child{display:grid;gap:3px}
+.cash-results small,.cash-lines small{color:var(--staff-muted);font-size:13px}
+.cash-link{color:var(--staff-berry);font-weight:650}
+.cash-stepper{display:flex;align-items:center;gap:4px}.cash-stepper .staff-icon-button{min-width:32px;min-height:34px}
+.cash-empty{border-radius:13px;padding:24px 13px;background:var(--staff-paper);text-align:center;color:var(--staff-muted);margin:10px 0}
+.cash-bonus{border-top:1px solid var(--staff-line);border-bottom:1px solid var(--staff-line);margin:13px 0;padding:10px 0}
+.cash-bonus summary{cursor:pointer;font-weight:650}.cash-bonus summary span{font-weight:400;font-size:13px;color:var(--staff-muted);margin-left:4px}.cash-bonus p{font-size:14px}
+.cash-total{align-items:center;margin:14px 0}.cash-total strong{font-size:31px;letter-spacing:-.05em}
+.cash-issue{width:100%}.cash-disclaimer{text-align:center;margin:7px 0 0}
+.cash-qr{border:1px solid var(--staff-line);border-radius:12px;padding:9px;overflow:hidden}.cash-qr p{margin:0 0 6px}.cash-qr #staff-qr-reader{width:100%}.cash-qr video,.cash-qr canvas,.cash-qr input{max-width:100%}
+@media(max-width:1050px){.cash-lines li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.cash-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:385px){.cash-code{flex-wrap:wrap}.cash-code label{flex-basis:100%}}
