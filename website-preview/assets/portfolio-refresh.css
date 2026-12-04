@@ -1,0 +1,27 @@
+:root{scroll-padding-top:5.2rem}
+#home.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.3fr .7fr;padding:0;max-width:1100px;background:linear-gradient(120deg,#003d25 0%,#00663a 65%,#15442f 100%);overflow:hidden}
+#home .hero-copy{width:auto;min-width:0;margin:0;padding:clamp(28px,6vw,76px) clamp(18px,6vw,70px);align-self:center}
+#home .welcome{display:inline-block;letter-spacing:.06em;text-transform:none;color:#ffe0fb;font-weight:650;font-size:clamp(13px,1.4vw,16px)}
+#home #hero-title{font-size:clamp(34px,5.35vw,69px);line-height:.98;letter-spacing:-.055em;font-weight:800;text-transform:none;max-width:14ch;margin:.28em 0 .24em;color:#fff}
+#home #hero-title em{display:block;color:#ffccfd;font-style:normal}
+#home .refresh-intro{color:#f7f2f5;font-size:clamp(16px,1.55vw,19px);max-width:43ch;line-height:1.48;margin:0 0 25px}
+.refresh-actions,.refresh-tags{display:flex;flex-wrap:wrap;gap:10px}
+#home .hero-cta{border-color:#ffccfd;margin:0;color:white;font-weight:650;line-height:1.25;text-decoration:none}
+#home .refresh-primary,#home .hero-cta:hover{background:#ffccfd;color:#003820}
+.refresh-tags{padding:0;margin:24px 0 0;list-style:none}
+.refresh-tags li{font-size:.8125rem;color:#e8f2eb;border-top:1px solid #93b6a3;padding:.35rem .4rem 0 0}
+#home .collage-art{height:100%;min-height:0;aspect-ratio:auto;margin:0;align-self:stretch;background:#79a187;position:relative}
+#home .collage-art>img{height:100%;width:100%;object-fit:cover;object-position:50% 48%;transform:none}
+#home .office-sticker{display:none}
+#home .hero-foot{grid-column:1/-1}
+#projects .section-heading{margin-bottom:clamp(18px,3vw,34px)}
+#projects .section-heading h2{line-height:1;max-width:15ch}
+#projects .project-grid{gap:clamp(22px,4vw,44px) clamp(14px,3vw,26px)}
+#projects .project{min-width:0}
+#projects .project:nth-child(-n+2) .project-visual.real-preview{height:clamp(210px,28vw,329px);background:#edf2ed;border-top:5px solid #00663a;padding:clamp(8px,1vw,15px)}
+#projects .project:nth-child(2) .project-visual.real-preview{background:#fff2fd;border-top-color:#e7a9dd}
+#projects .project:nth-child(-n+2) .project-visual img{object-fit:contain}
+#projects .project:nth-child(-n+2) .project-body h3{font-size:clamp(21px,3vw,33px)}
+#projects .project:nth-child(n+3) .project-visual.real-preview{height:clamp(135px,17vw,220px)}
+#home a:focus-visible,#projects a:focus-visible,#projects button:focus-visible{outline:3px solid #bf58ba;outline-offset:4px}
+@media(max-width:730px){#home.hero{grid-template-columns:minmax(0,1fr)}#home .hero-copy{padding:44px 22px 31px}#home #hero-title{max-width:16ch;font-size:clamp(34px,8.8vw,53px)}#home .collage-art{height:210px}#home .collage-art>img{object-position:50% 44%}#projects .project-grid{grid-template-columns:minmax(0,1fr)}}
