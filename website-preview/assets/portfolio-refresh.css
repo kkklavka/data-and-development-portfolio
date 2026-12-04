@@ -25,3 +25,6 @@
 #projects .project:nth-child(n+3) .project-visual.real-preview{height:clamp(135px,17vw,220px)}
 #home a:focus-visible,#projects a:focus-visible,#projects button:focus-visible{outline:3px solid #bf58ba;outline-offset:4px}
 @media(max-width:730px){#home.hero{grid-template-columns:minmax(0,1fr)}#home .hero-copy{padding:44px 22px 31px}#home #hero-title{max-width:16ch;font-size:clamp(34px,8.8vw,53px)}#home .collage-art{height:210px}#home .collage-art>img{object-position:50% 44%}#projects .project-grid{grid-template-columns:minmax(0,1fr)}}
+#projects .project-actions:has(.case-project){gap:8px;flex-wrap:wrap}
+#projects .case-project{display:inline-block;background:#00663a;color:white;text-decoration:none;padding:8px 13px;border-radius:.45rem;font-size:14px;font-weight:750;line-height:1.25}
+#projects .case-project:hover{background:#ffccfd;color:#003820}

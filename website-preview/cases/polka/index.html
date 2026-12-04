@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#48182f">
+  <meta name="description" content="Кейс Алёны Гусевой: продуктовая витрина, онлайн-заказы, касса и QR-чек в одном демонстрационном веб-магазине.">
+  <title>Полка · Кейс Алёны Гусевой</title>
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="case.css">
+  <script defer src="case.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i="skip">К содержанию</a>
+  <header class="top"><div class="wrap topline">
+    <a class="brand" href="../../index.html#projects"><span aria-hidden="true">✳</span> <span data-i="back">К портфолио</span></a>
+    <div class="languages" role="group" aria-label="Язык / Language">
+      <button data-lang="ru" aria-pressed="true" lang="ru" aria-label="Русский">RU</button>
+      <button data-lang="kk" aria-pressed="false" lang="kk" aria-label="Қазақша">KZ</button>
+      <button data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+    </div>
+  </div></header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i="tag">FULL-STACK · ДЕМО-ПРОЕКТ</p>
+          <h1>Полка<span>.</span></h1>
+          <p class="lead" data-i="lead">Веб-магазин продуктов с онлайн-заказами, админкой и кассой.</p>
+          <p class="hero-note" data-i="heroNote">От выбора вкуса на витрине до статуса заказа и выдачи электронного чека.</p>
+          <div class="actions">
+            <a class="button" href="#orders" data-i="see">Смотреть сценарии</a>
+            <a class="button secondary" href="https://github.com/kkklavka/data-and-development-portfolio/tree/portfolio/polka-storefront/01-web-development/retail-shop-demo" data-i="code">Код на GitHub</a>
+          </div>
+        </div>
+        <figure class="hero-shot">
+          <button type="button" class="preview" data-zoom="storefront" data-caption="shopCaption" aria-label="Увеличить: витрина магазина">
+            <img src="storefront.webp" alt="Витрина «Полки»: категории, карточки товаров и выбор варианта" data-alt="shopAlt" width="1410" height="1000">
+            <span class="zoom-mark" aria-hidden="true">⤢</span>
+          </button>
+          <figcaption data-i="shopCaption">Витрина с реальными экранами демо-приложения</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="facts">
+        <div><strong>30</strong><span data-i="factsProducts">карточек товаров</span></div>
+        <div><strong>41</strong><span data-i="factsVariants">товарная позиция с вариантами</span></div>
+        <div><strong>5</strong><span data-i="factsCategories">категорий</span></div>
+      </div>
+
+      <section class="section" id="orders" aria-labelledby="orders-title">
+        <p class="eyebrow" data-i="ordersTag">ОНЛАЙН-ЗАКАЗ</p>
+        <h2 id="orders-title" data-i="ordersTitle">От витрины до сборки заказа</h2>
+        <p class="intro" data-i="ordersLead">Покупатель выбирает объём или вкус и оформляет заказ. Администратор видит те же позиции, проверяет состав и меняет статус. Покупатель видит обновление в истории заказов.</p>
+        <div class="workflow">
+          <figure class="showcase">
+            <button type="button" class="preview" data-zoom="checkout" data-caption="checkoutCaption" aria-label="Увеличить: оформление заказа">
+              <img src="checkout.webp" alt="Корзина сбоку, две фасовки кофе отдельными строками" data-alt="checkoutAlt" width="1410" height="1000" loading="lazy"><span class="zoom-mark" aria-hidden="true">⤢</span>
+            </button>
+            <figcaption><strong data-i="checkoutCaption">Покупатель · состав корзины</strong><span data-i="checkoutNote">Два объёма одного кофе остаются отдельными строками с разными ценами.</span></figcaption>
+          </figure>
+          <figure class="showcase">
+            <button type="button" class="preview" data-zoom="orders" data-caption="ordersCaption" aria-label="Увеличить: управление заказами">
+              <img src="orders.webp" alt="Панель заказов с поиском, фильтрами и меню смены статуса" data-alt="ordersAlt" width="1420" height="1000" loading="lazy"><span class="zoom-mark" aria-hidden="true">⤢</span>
+            </button>
+            <figcaption><strong data-i="ordersCaption">Администратор · управление заказами</strong><span data-i="ordersNote">Поиск по номеру или клиенту, фильтры и смена статуса без перехода на другую страницу.</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section cash-section" aria-labelledby="cash-title">
+        <p class="eyebrow" data-i="cashTag">ОТДЕЛЬНЫЙ СЦЕНАРИЙ · КАССА</p>
+        <h2 id="cash-title" data-i="cashTitle">Товар по QR, чек в истории</h2>
+        <p class="intro" data-i="cashLead">Кассир находит товар по названию или коду, добавляет его сканером QR или вручную, меняет количество и выдаёт демо-чек. Чек сохраняется в истории.</p>
+        <div class="workflow cash-grid">
+          <figure class="showcase">
+            <button type="button" class="preview" data-zoom="cashier" data-caption="cashCaption" aria-label="Увеличить: рабочее место кассира">
+              <img src="cashier.webp" alt="Рабочее место кассира: поиск товаров, состав чека и итог" data-alt="cashAlt" width="1420" height="1000" loading="lazy"><span class="zoom-mark" aria-hidden="true">⤢</span>
+            </button>
+            <figcaption><strong data-i="cashCaption">Кассир · рабочее место</strong><span data-i="cashNote">Поиск и добавление товара слева, текущий чек и итог справа.</span></figcaption>
+          </figure>
+          <figure class="showcase receipt">
+            <button type="button" class="preview" data-zoom="receipt" data-caption="receiptCaption" aria-label="Увеличить: электронный чек">
+              <img src="receipt.webp" alt="Демо-чек на 4 170 тенге, состав покупки и QR-код" data-alt="receiptAlt" width="612" height="785" loading="lazy"><span class="zoom-mark" aria-hidden="true">⤢</span>
+            </button>
+            <figcaption><strong data-i="receiptCaption">Электронный чек</strong><span data-i="receiptNote">Состав покупки, бонусные баллы, QR и версия для печати.</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section conclusion" aria-labelledby="my-title">
+        <div>
+          <p class="eyebrow" data-i="roleTag">МОЯ РОЛЬ</p>
+          <h2 id="my-title" data-i="roleTitle">Дизайн интерфейсов и full-stack разработка</h2>
+          <p data-i="roleNote">Обновила витрину и рабочую панель, расширила каталог и связала варианты с отдельными товарными кодами. Сохранила серверное хранение корзины, заказов и чеков.</p>
+          <ul class="stack" aria-label="Стек / Stack"><li>React</li><li>Material UI</li><li>Node.js</li><li>Express</li><li>PostgreSQL</li><li>Sequelize</li></ul>
+          <p class="limit" data-i="demoNote">На скриншотах изолированная демо-база и тестовые данные; реальная оплата не проводится.</p>
+          <a class="button" href="https://github.com/kkklavka/data-and-development-portfolio/blob/portfolio/polka-storefront/01-web-development/retail-shop-demo/README.md" data-i="run">Как запустить демо</a>
+        </div>
+        <figure class="mobile">
+          <button type="button" class="preview" data-zoom="mobile" data-caption="mobileCaption" aria-label="Увеличить: мобильная витрина">
+            <img src="mobile.webp" alt="Мобильная витрина: поиск, категории и карточки в две колонки" data-alt="mobileAlt" width="390" height="844" loading="lazy"><span class="zoom-mark" aria-hidden="true">⤢</span>
+          </button>
+          <figcaption data-i="mobileCaption">Витрина на ширине телефона</figcaption>
+        </figure>
+      </section>
+      <footer class="bottom"><span data-i="author">Алёна Гусева · портфолио</span><a href="../../index.html#projects" data-i="all">Все проекты</a></footer>
+    </div>
+  </main>
+  <dialog class="viewer" aria-labelledby="viewer-label">
+    <button type="button" class="viewer-close" aria-label="Закрыть" data-i="close">Закрыть</button>
+    <img alt="">
+    <p id="viewer-label"></p>
+  </dialog>
+</body>
+</html>
